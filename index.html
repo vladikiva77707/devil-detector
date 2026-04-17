@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>3D Чёрт-детектор</title>
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    color: white;
+    font-family: Arial;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+}
+
+h1 { margin-bottom: 40px; }
+
+/* 💥 вспышка */
+.flash {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: white;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.flash.active {
+    animation: flashAnim 0.3s;
+}
+
+@keyframes flashAnim {
+    0% { opacity: 0; }
+    50% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+/* сцена */
+.scene {
+    width: 100px;
+    height: 100px;
+    perspective: 600px;
+}
+
+/* куб */
+.cube {
+    width: 100px;
+    height: 100px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 1s;
+}
+
+/* грань */
+.face {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    background: white;
+    border-radius: 15px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    padding: 10px;
+}
+
+/* точки */
+.dot {
+    width: 10px;
+    height: 10px;
+    background: black;
+    border-radius: 50%;
+    margin: auto;
+}
+
+/* позиции точек */
+.c { grid-area: 2 / 2; }
+.tl { grid-area: 1 / 1; }
+.tr { grid-area: 1 / 3; }
+.bl { grid-area: 3 / 1; }
+.br { grid-area: 3 / 3; }
+.ml { grid-area: 2 / 1; }
+.mr { grid-area: 2 / 3; }
+
+/* стороны */
+.front  { transform: rotateY(0deg) translateZ(50px); }
+.back   { transform: rotateY(180deg) translateZ(50px); }
+.right  { transform: rotateY(90deg) translateZ(50px); }
+.left   { transform: rotateY(-90deg) translateZ(50px); }
+.top    { transform: rotateX(90deg) translateZ(50px); }
+.bottom { transform: rotateX(-90deg) translateZ(50px); }
+
+button {
+    margin-top: 40px;
+    padding: 15px 30px;
+    font-size: 20px;
+    border: none;
+    border-radius: 15px;
+    background: crimson;
+    color: white;
+    cursor: pointer;
+}
+
+#result {
+    margin-top: 40px;
+    font-size: 40px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="flash" id="flash"></div>
+
+<h1>😈 Мимо проходите, чёрт?</h1>
+
+<div class="scene">
+<div class="cube" id="cube">
+
+<!-- 1 -->
+<div class="face front">
+    <div class="dot c"></div>
+</div>
+
+<!-- 2 -->
+<div class="face back">
+    <div class="dot tl"></div>
+    <div class="dot br"></div>
+</div>
+
+<!-- 3 -->
+<div class="face right">
+    <div class="dot tl"></div>
+    <div class="dot c"></div>
+    <div class="dot br"></div>
+</div>
+
+<!-- 4 -->
+<div class="face left">
+    <div class="dot tl"></div>
+    <div class="dot tr"></div>
+    <div class="dot bl"></div>
+    <div class="dot br"></div>
+</div>
+
+<!-- 5 -->
+<div class="face top">
+    <div class="dot tl"></div>
+    <div class="dot tr"></div>
+    <div class="dot c"></div>
+    <div class="dot bl"></div>
+    <div class="dot br"></div>
+</div>
+
+<!-- 6 -->
+<div class="face bottom">
+    <div class="dot tl"></div>
+    <div class="dot tr"></div>
+    <div class="dot ml"></div>
+    <div class="dot mr"></div>
+    <div class="dot bl"></div>
+    <div class="dot br"></div>
+</div>
+
+</div>
+</div>
+
+<button onclick="roll()">Бросить</button>
+
+<div id="result">...</div>
+
+<script>
+function roll() {
+    const cube = document.getElementById("cube");
+    const resultEl = document.getElementById("result");
+    const flash = document.getElementById("flash");
+
+    resultEl.innerText = "🎲...";
+
+    let num = Math.floor(Math.random() * 6) + 1;
+
+    let rotations = {
+        1: "rotateX(0deg) rotateY(0deg)",
+        2: "rotateX(0deg) rotateY(180deg)",
+        3: "rotateX(0deg) rotateY(-90deg)",
+        4: "rotateX(0deg) rotateY(90deg)",
+        5: "rotateX(-90deg)",
+        6: "rotateX(90deg)"
+    };
+
+    cube.style.transform = rotations[num] + " rotateX(720deg) rotateY(720deg)";
+
+    setTimeout(() => {
+
+        // 💥 вспышка
+        flash.classList.add("active");
+        setTimeout(() => flash.classList.remove("active"), 300);
+
+        // 📳 вибрация
+        if (navigator.vibrate) {
+            navigator.vibrate([100, 50, 100]);
+        }
+
+        // логика
+        if (num <= 3) {
+            resultEl.innerText = "ДА 😈 (чёрт)";
+        } else {
+            resultEl.innerText = "НЕТ 🙏 (не чёрт)";
+        }
+
+    }, 1000);
+}
+</script>
+
+</body>
+</html>
